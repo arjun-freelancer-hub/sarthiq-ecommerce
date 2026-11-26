@@ -1,5 +1,5 @@
 const express = require('express');
-const { createProduct,  getAllProducts, getFeaturedProducts } = require('../controllers/productController');
+const { createProduct, getAllProducts, getFeaturedProducts, getSingleProduct } = require('../controllers/productController');
 const router = express.Router();
 
 // const {
@@ -10,5 +10,6 @@ const router = express.Router();
 router.post('/product', createProduct);
 router.get('/products', getAllProducts);
 router.get('/products/featured', getFeaturedProducts);
+router.get('/products/:id', getSingleProduct);
 
 module.exports = router;

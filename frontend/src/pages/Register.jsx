@@ -2,6 +2,7 @@
 import { Link, useNavigate } from "react-router-dom";
 import { useState } from "react";
 import "../styles/register.css";
+import { REGISTER_USER } from "../constants/api";
 
 function Register() {
 
@@ -32,7 +33,7 @@ function Register() {
             setLoading(true);
 
             const response = await fetch(
-                "http://localhost:5000/api/users/register",
+                REGISTER_USER,
                 {
                     method: "POST",
                     headers: {

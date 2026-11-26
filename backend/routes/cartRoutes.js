@@ -2,19 +2,13 @@ const express = require("express");
 const router = express.Router();
 
 const cart = require("../models/cartModel");
+const { addToCart, listCartOrWishlist, deleteCartItem } = require("../controllers/cartController");
+const { isAuthenticated } = require("../middleware/auth");
 
 // Add to Cart API
-router.post("/add", async (req, res) =>{
-  try {
-    res.status(200).json({
-      message: "Add to Cart API is working",
-    });
-  } catch (error) {
-    res.status(500).json({
-      message:"Server Error",
-      error: error.message,
-    });
-  }
-});
+router.post("/add", isAuthenticated, addToCart);
+router.route('/details').get(isAuthenticated, listCartOrWishlist)
+
+router.route('/:itemId').delete(isAuthenticated, deleteCartItem)
 
 module.exports = router;

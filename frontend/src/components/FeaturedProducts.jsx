@@ -1,6 +1,7 @@
 
 import { useState, useEffect } from "react";
 import "../styles/featured-products.css";
+import { FEATURED_PRODUCTS } from "../constants/api";
 
 function FeaturedProducts() {
 
@@ -12,8 +13,9 @@ function FeaturedProducts() {
 
         const fetchFeaturedProducts = async () => {
             try {
+
                 const response = await fetch(
-                    "http://localhost:5000/api/products/featured"
+                    `${FEATURED_PRODUCTS}`
                 );
 
                 if (!response.ok) {

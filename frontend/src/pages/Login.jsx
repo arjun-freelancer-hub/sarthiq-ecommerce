@@ -2,6 +2,7 @@
 import { Link, useNavigate } from "react-router-dom";
 import { useState } from "react";
 import "../styles/login.css";
+import { LOGIN_USER } from "../constants/api";
 
 function Login() {
 
@@ -18,7 +19,7 @@ function Login() {
             setLoading(true);
 
             const response = await fetch(
-                "http://localhost:5000/api/users/login",
+                LOGIN_USER,
                 {
                     method: "POST",
                     headers: {

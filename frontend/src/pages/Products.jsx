@@ -2,6 +2,7 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import "../styles/products.css";
+import { GET_ALL_PRODUCTS } from "../constants/api";
 
 function Products() {
   const [search, setSearch] = useState("");
@@ -16,7 +17,7 @@ function Products() {
     const fetchProducts = async () => {
       try {
         const response = await fetch(
-          "http://localhost:5000/api/products"
+          GET_ALL_PRODUCTS
         );
 
         if (!response.ok) {

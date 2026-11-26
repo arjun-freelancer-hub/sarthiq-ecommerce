@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { useCart } from "../context/context.jsx";
 import "../styles/product-details.css";
+import { SINGLE_PRODUCT } from "../constants/api.js";
 
 function ProductDetails() {
   const { id } = useParams();
@@ -16,7 +17,7 @@ function ProductDetails() {
     const fetchProduct = async () => {
       try {
         const response = await fetch(
-          `http://localhost:5000/api/products/${id}`
+          SINGLE_PRODUCT(id)
         );
 
         if (!response.ok) {
