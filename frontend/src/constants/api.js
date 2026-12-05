@@ -4,6 +4,9 @@ export const BASE_URL = import.meta.env.VITE_BACKEND_BASE_URL
 export const FEATURED_PRODUCTS = `${BASE_URL}/api/products/featured`
 export const SINGLE_PRODUCT = (id) => (`${BASE_URL}/api/products/${id}`)
 export const GET_ALL_PRODUCTS = `${BASE_URL}/api/products`
+export const CREATE_PRODUCT = `${BASE_URL}/api/product`
+export const UPDATE_PRODUCT = (id) => `${BASE_URL}/api/products/${id}`
+export const DELETE_PRODUCT = (id) => `${BASE_URL}/api/products/${id}`
 
 //users api endpoints
 export const LOGIN_USER = `${BASE_URL}/api/users/login`
@@ -22,6 +25,11 @@ export const CREATE_ORDER = `${BASE_URL}/api/order/new`
 export const GET_MY_ORDERS = `${BASE_URL}/api/order/mine`
 export const GET_ORDER_BY_ID = (id) => `${BASE_URL}/api/order/${id}`
 export const CANCEL_ORDER = (id) => `${BASE_URL}/api/order/${id}/cancel`
+
+//admin order & payment api endpoints
+export const ADMIN_ALL_ORDERS = `${BASE_URL}/api/order/admin/all`
+export const ADMIN_UPDATE_ORDER_STATUS = (id) => `${BASE_URL}/api/order/admin/${id}/status`
+export const ADMIN_ALL_PAYMENTS = `${BASE_URL}/api/payment/admin/all`
 
 //payment api endpoints
 export const GET_RAZORPAY_KEY = `${BASE_URL}/api/payment/key`

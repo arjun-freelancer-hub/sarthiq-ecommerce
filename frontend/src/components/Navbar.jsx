@@ -58,6 +58,7 @@ function Navbar() {
                 <Link to="/products">Products</Link>
                 <Link to="/categories">Categories</Link>
                 <Link to="/orders">My Orders</Link>
+                {user?.role === "admin" && <Link to="/admin">Admin</Link>}
             </nav>
 
             <div className="navbar-actions">

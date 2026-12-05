@@ -362,6 +362,26 @@ exports.getMyPayments = async (req, res) => {
     }
 };
 
+exports.getAllPaymentsAdmin = async (req, res) => {
+    try {
+        const payments = await Payment.find({})
+            .populate("user", "name email")
+            .populate("order", "totalPrice orderStatus paymentInfo shippingInfo createdAt")
+            .sort({ createdAt: -1 });
+
+        res.status(200).json({
+            success: true,
+            count: payments.length,
+            payments,
+        });
+    } catch (error) {
+        res.status(500).json({
+            success: false,
+            message: getErrorMessage(error, "Failed to fetch all payments"),
+        });
+    }
+};
+
 exports.razorpayWebhook = async (req, res) => {
     try {
         const webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET;

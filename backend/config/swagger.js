@@ -19,6 +19,7 @@ const swaggerSpec = {
     { name: "Cart", description: "Shopping cart and wishlist" },
     { name: "Orders", description: "Order placement, history, and cancellation" },
     { name: "Payments", description: "Razorpay checkout, verification, and payment history" },
+    { name: "Admin", description: "Admin product, delivery, and payment management" },
   ],
   components: {
     securitySchemes: {
@@ -179,6 +180,51 @@ const swaggerSpec = {
         responses: {
           200: { description: "Product details" },
           400: { description: "Invalid product ID" },
+          404: { description: "Product not found" },
+        },
+      },
+      put: {
+        tags: ["Admin"],
+        summary: "Update a product (Admin only)",
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string" } },
+        ],
+        requestBody: {
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                properties: {
+                  name: { type: "string" },
+                  category: { type: "string" },
+                  price: { type: "number" },
+                  offerPrice: { type: "number" },
+                  stock: { type: "integer" },
+                  image: { type: "string" },
+                  description: { type: "string" },
+                  featured: { type: "boolean" },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          200: { description: "Product updated" },
+          403: { description: "Admin access required" },
+          404: { description: "Product not found" },
+        },
+      },
+      delete: {
+        tags: ["Admin"],
+        summary: "Delete a product (Admin only)",
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string" } },
+        ],
+        responses: {
+          200: { description: "Product deleted" },
+          403: { description: "Admin access required" },
           404: { description: "Product not found" },
         },
       },
@@ -506,6 +552,61 @@ const swaggerSpec = {
           200: { description: "Payments for the order" },
           403: { description: "Forbidden" },
           404: { description: "Order not found" },
+        },
+      },
+    },
+    "/api/order/admin/all": {
+      get: {
+        tags: ["Admin"],
+        summary: "List all orders across all users (Admin only)",
+        security: [{ bearerAuth: [] }],
+        responses: {
+          200: { description: "All orders with customer details" },
+          403: { description: "Admin access required" },
+        },
+      },
+    },
+    "/api/order/admin/{id}/status": {
+      patch: {
+        tags: ["Admin"],
+        summary: "Update order delivery status (Admin only)",
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string" } },
+        ],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["orderStatus"],
+                properties: {
+                  orderStatus: {
+                    type: "string",
+                    enum: ["Processing", "Placed", "Shipped", "Delivered", "Cancelled", "Returned"],
+                  },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          200: { description: "Order delivery status updated" },
+          400: { description: "Invalid status or order ID" },
+          403: { description: "Admin access required" },
+          404: { description: "Order not found" },
+        },
+      },
+    },
+    "/api/payment/admin/all": {
+      get: {
+        tags: ["Admin"],
+        summary: "List all payment records across all users (Admin only)",
+        security: [{ bearerAuth: [] }],
+        responses: {
+          200: { description: "All payments list" },
+          403: { description: "Admin access required" },
         },
       },
     },
