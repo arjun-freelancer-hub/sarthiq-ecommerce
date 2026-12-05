@@ -1,13 +1,34 @@
 
 import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import "../styles/products.css";
 import { GET_ALL_PRODUCTS } from "../constants/api";
 
 function Products() {
-  const [search, setSearch] = useState("");
-  const [category, setCategory] = useState("All");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const search = searchParams.get("search") || "";
+  const category = searchParams.get("category") || "All";
   const [sort, setSort] = useState("default");
+
+  function setSearch(value) {
+    const next = new URLSearchParams(searchParams);
+    if (value) {
+      next.set("search", value);
+    } else {
+      next.delete("search");
+    }
+    setSearchParams(next, { replace: true });
+  }
+
+  function setCategory(value) {
+    const next = new URLSearchParams(searchParams);
+    if (value && value !== "All") {
+      next.set("category", value);
+    } else {
+      next.delete("category");
+    }
+    setSearchParams(next, { replace: true });
+  }
 
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);

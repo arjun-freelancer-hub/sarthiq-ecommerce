@@ -1,0 +1,38 @@
+$kind: http-request
+description: ""
+url: localhost:8000/api/order/new
+method: POST
+headers:
+  Authorization: bearer {{json_web_token_18t6}}
+body:
+  type: json
+  content: |-
+    {
+        "orderItems":[
+            {
+                "name":"wireless Headphones 4",
+                "quantity": 4,
+                "price": 1999,
+                "product":"6ae8a9b176c3399d15c4f378"
+            
+            },
+             {
+                "name":"wireless Headphones 3",
+                "quantity": 4,
+                "price": 1999,
+                "product":"6ae8a965c801a628b6143771"
+            }
+        ],
+        "shippingInfo": {
+            "address":"bazar samiti",
+            "city":"Patna",
+            "state":"Bihar",
+            "country":"India",
+            "pinCode":"800006",
+            "phoneNo":"9308184693"
+        },
+         "paymentInfo": {
+            "method":"UPI"
+        }
+    }
+order: 1000

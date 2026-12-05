@@ -8,3 +8,25 @@ export const GET_ALL_PRODUCTS = `${BASE_URL}/api/products`
 //users api endpoints
 export const LOGIN_USER = `${BASE_URL}/api/users/login`
 export const REGISTER_USER = `${BASE_URL}/api/users/register`
+export const USER_PROFILE = `${BASE_URL}/api/users/me`
+
+//cart api endpoints
+export const ADD_TO_CART = `${BASE_URL}/api/cart/add`
+export const GET_CART = `${BASE_URL}/api/cart/details`
+export const UPDATE_CART_ITEM = (itemId) => `${BASE_URL}/api/cart/${itemId}`
+export const DELETE_CART_ITEM = (itemId) => `${BASE_URL}/api/cart/${itemId}`
+export const CLEAR_CART = `${BASE_URL}/api/cart/clear`
+
+//orders api endpoints
+export const CREATE_ORDER = `${BASE_URL}/api/order/new`
+export const GET_MY_ORDERS = `${BASE_URL}/api/order/mine`
+export const GET_ORDER_BY_ID = (id) => `${BASE_URL}/api/order/${id}`
+export const CANCEL_ORDER = (id) => `${BASE_URL}/api/order/${id}/cancel`
+
+//payment api endpoints
+export const GET_RAZORPAY_KEY = `${BASE_URL}/api/payment/key`
+export const CREATE_PAYMENT = `${BASE_URL}/api/payment/create`
+export const VERIFY_PAYMENT = `${BASE_URL}/api/payment/verify`
+export const FAIL_PAYMENT = `${BASE_URL}/api/payment/fail`
+export const GET_MY_PAYMENTS = `${BASE_URL}/api/payment/mine`
+export const GET_PAYMENT_BY_ORDER = (orderId) => `${BASE_URL}/api/payment/order/${orderId}`

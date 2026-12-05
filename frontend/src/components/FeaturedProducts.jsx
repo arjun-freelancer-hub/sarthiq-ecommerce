@@ -1,5 +1,6 @@
 
 import { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
 import "../styles/featured-products.css";
 import { FEATURED_PRODUCTS } from "../constants/api";
 
@@ -82,9 +83,21 @@ function FeaturedProducts() {
                                 ₹{product.price}
                             </strong>
 
-                            <button type="button">
+                            <Link
+                                to={`/products/${product._id}`}
+                                style={{
+                                    display: "inline-block",
+                                    padding: "10px 18px",
+                                    background: "#6254d9",
+                                    color: "white",
+                                    borderRadius: "8px",
+                                    fontWeight: "bold",
+                                    fontSize: "14px",
+                                    textAlign: "center"
+                                }}
+                            >
                                 View Product
-                            </button>
+                            </Link>
 
                         </div>
                     ))

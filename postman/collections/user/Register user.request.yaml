@@ -1,0 +1,13 @@
+$kind: http-request
+description: ""
+url: localhost:8000/api/users/register
+method: POST
+body:
+  type: json
+  content: |-
+    {
+        "name": "Arjun",
+        "email": "arjun@yopmail.com",
+        "password": "password"
+    }
+order: 1000

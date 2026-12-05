@@ -1,0 +1,14 @@
+$kind: http-request
+description: ""
+url: localhost:8000/api/cart/add
+method: POST
+headers:
+  Authorization: "{{bearer_token_0m64}}"
+body:
+  type: json
+  content: |-
+    {
+        "productId": "6ae8a9b176c3399d15c4f378",
+        "quantity" :2
+    }
+order: 1000

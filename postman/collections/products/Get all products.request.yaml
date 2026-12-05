@@ -1,0 +1,5 @@
+$kind: http-request
+description: ""
+url: localhost:8000/api/products
+method: GET
+order: 1000

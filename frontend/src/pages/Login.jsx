@@ -1,19 +1,30 @@
 
-import { Link, useNavigate } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { useState } from "react";
 import "../styles/login.css";
 import { LOGIN_USER } from "../constants/api";
+import { useAuth } from "../context/authContext";
 
 function Login() {
 
     const navigate = useNavigate();
+    const location = useLocation();
+    const { isAuthenticated, login } = useAuth();
 
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
+    const [error, setError] = useState("");
     const [loading, setLoading] = useState(false);
+
+    const redirectPath = location.state?.from || "/";
+
+    if (isAuthenticated) {
+        return <Navigate to={redirectPath} replace />;
+    }
 
     async function handleLogin(event) {
         event.preventDefault();
+        setError("");
 
         try {
             setLoading(true);
@@ -26,36 +37,28 @@ function Login() {
                         "Content-Type": "application/json"
                     },
                     body: JSON.stringify({
-                        email,
+                        email: email.trim(),
                         password
                     })
                 }
             );
 
             const data = await response.json();
-            console.log("data", data);
             if (!response.ok) {
                 throw new Error(
                     data.message || "Login failed"
                 );
             }
 
-            // Check JWT Token
             if (!data.token) {
                 throw new Error("Token not received from server");
             }
 
-            // Save Token in Local Storage
-            localStorage.setItem("token", data.token);
+            login(data.token, data.user);
+            navigate(redirectPath, { replace: true });
 
-            alert("Login successful!");
-
-            navigate("/");
-
-        } catch (error) {
-            console.error("Login Error:", error);
-            alert(error.message);
-
+        } catch (err) {
+            setError(err.message || "Login failed");
         } finally {
             setLoading(false);
         }
@@ -76,6 +79,11 @@ function Login() {
                 </div>
 
                 <form onSubmit={handleLogin}>
+                    {error && (
+                        <p style={{ color: "#b91c1c", background: "#fef2f2", padding: "10px 12px", borderRadius: "8px", marginBottom: "14px", fontSize: "13px" }}>
+                            {error}
+                        </p>
+                    )}
 
                     <div className="form-group">
                         <label>Email Address</label>

@@ -1,0 +1,12 @@
+$kind: http-request
+description: ""
+url: localhost:8000/api/users/login
+method: POST
+body:
+  type: json
+  content: |-
+    {
+        "email": "arjun@yopmail.com",
+        "password" :"password"
+    }
+order: 2000

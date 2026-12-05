@@ -1,4 +1,5 @@
 
+import { Link } from "react-router-dom";
 import "../styles/categories.css";
 
 function CategorySection() {
@@ -33,7 +34,11 @@ function CategorySection() {
             <div className="category-grid">
 
                 {categories.map((category, index) => (
-                    <div className="category-card" key={index}>
+                    <Link
+                        to={`/products?category=${encodeURIComponent(category.name)}`}
+                        className="category-card"
+                        key={index}
+                    >
 
                         <span className="category-icon">
                             {category.icon}
@@ -43,7 +48,7 @@ function CategorySection() {
 
                         <p>Explore Collection</p>
 
-                    </div>
+                    </Link>
                 ))}
 
             </div>

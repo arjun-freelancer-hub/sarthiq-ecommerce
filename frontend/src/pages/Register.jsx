@@ -1,12 +1,15 @@
 
-import { Link, useNavigate } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { useState } from "react";
 import "../styles/register.css";
 import { REGISTER_USER } from "../constants/api";
+import { useAuth } from "../context/authContext";
 
 function Register() {
 
     const navigate = useNavigate();
+    const location = useLocation();
+    const { isAuthenticated, login } = useAuth();
 
     const [name, setName] = useState("");
     const [email, setEmail] = useState("");
@@ -14,18 +17,26 @@ function Register() {
     const [password, setPassword] = useState("");
     const [confirmPassword, setConfirmPassword] = useState("");
     const [terms, setTerms] = useState(false);
+    const [error, setError] = useState("");
     const [loading, setLoading] = useState(false);
+
+    const redirectPath = location.state?.from || "/";
+
+    if (isAuthenticated) {
+        return <Navigate to={redirectPath} replace />;
+    }
 
     async function handleRegister(event) {
         event.preventDefault();
+        setError("");
 
         if (password !== confirmPassword) {
-            alert("Passwords do not match!");
+            setError("Passwords do not match!");
             return;
         }
 
         if (!terms) {
-            alert("Please accept Terms & Conditions.");
+            setError("Please accept Terms & Conditions.");
             return;
         }
 
@@ -40,10 +51,10 @@ function Register() {
                         "Content-Type": "application/json"
                     },
                     body: JSON.stringify({
-                        name,
-                        email,
+                        name: name.trim(),
+                        email: email.trim(),
                         password,
-                        phone
+                        phone: phone.trim()
                     })
                 }
             );
@@ -56,14 +67,15 @@ function Register() {
                 );
             }
 
-            alert("Registration successful!");
+            if (data.token) {
+                login(data.token, data.user);
+                navigate(redirectPath, { replace: true });
+            } else {
+                navigate("/login", { state: { from: redirectPath } });
+            }
 
-            navigate("/login");
-
-        } catch (error) {
-            console.error("Registration Error:", error);
-            alert(error.message);
-
+        } catch (err) {
+            setError(err.message || "Registration failed");
         } finally {
             setLoading(false);
         }
@@ -85,6 +97,11 @@ function Register() {
                 </div>
 
                 <form onSubmit={handleRegister}>
+                    {error && (
+                        <p style={{ color: "#b91c1c", background: "#fef2f2", padding: "10px 12px", borderRadius: "8px", marginBottom: "14px", fontSize: "13px" }}>
+                            {error}
+                        </p>
+                    )}
 
                     <div className="register-form-group">
                         <label>Full Name</label>
@@ -139,7 +156,7 @@ function Register() {
                             onChange={(event) =>
                                 setPassword(event.target.value)
                             }
-                            minLength="8"
+                            minLength="6"
                             required
                         />
                     </div>

@@ -1,6 +1,7 @@
 
 import { Link } from "react-router-dom";
 import { useCart } from "../context/context.jsx";
+import { calculateOrderTotals } from "../utils/razorpay.js";
 import "../styles/cart.css";
 
 function Cart() {
@@ -11,6 +12,8 @@ function Cart() {
         updateQuantity,
         cartTotal
     } = useCart();
+
+    const { shipping, tax, total } = calculateOrderTotals(cartTotal);
 
     return (
         <section className="cart-page">
@@ -39,7 +42,20 @@ function Cart() {
                             <div className="cart-item" key={item.id}>
 
                                 <div className="cart-item-icon">
-                                    {item.icon}
+                                    {item.image?.startsWith("http") ? (
+                                        <img
+                                            src={item.image}
+                                            alt={item.name}
+                                            style={{
+                                                width: "100%",
+                                                height: "100%",
+                                                objectFit: "contain",
+                                                borderRadius: "8px",
+                                            }}
+                                        />
+                                    ) : (
+                                        item.icon || "📦"
+                                    )}
                                 </div>
 
                                 <div className="cart-item-info">
@@ -99,17 +115,22 @@ function Cart() {
 
                         <div className="summary-row">
                             <span>Subtotal</span>
-                            <strong>₹{cartTotal}</strong>
+                            <strong>₹{cartTotal.toFixed(2)}</strong>
                         </div>
 
                         <div className="summary-row">
                             <span>Delivery</span>
-                            <strong>Free</strong>
+                            <strong>{shipping === 0 ? "Free" : `₹${shipping}`}</strong>
+                        </div>
+
+                        <div className="summary-row">
+                            <span>Tax (18% GST)</span>
+                            <strong>₹{tax.toFixed(2)}</strong>
                         </div>
 
                         <div className="summary-total">
                             <span>Total</span>
-                            <strong>₹{cartTotal}</strong>
+                            <strong>₹{total.toFixed(2)}</strong>
                         </div>
 
                         <Link to="/checkout">

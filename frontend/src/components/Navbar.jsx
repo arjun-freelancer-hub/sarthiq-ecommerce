@@ -1,8 +1,33 @@
 
-import { Link } from "react-router-dom";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "../context/authContext.jsx";
+import { useCart } from "../context/context.jsx";
 import "../styles/navbar.css";
 
 function Navbar() {
+    const navigate = useNavigate();
+    const { isAuthenticated, user, logout } = useAuth();
+    const { cartCount } = useCart();
+    const [searchTerm, setSearchTerm] = useState("");
+
+    function handleSearch(event) {
+        event.preventDefault();
+        const trimmed = searchTerm.trim();
+        if (trimmed) {
+            navigate(`/products?search=${encodeURIComponent(trimmed)}`);
+        } else {
+            navigate("/products");
+        }
+    }
+
+    function handleLogout() {
+        logout();
+        navigate("/login");
+    }
+
+    const firstName = user?.name ? user.name.split(" ")[0] : "";
+
     return (
         <header className="navbar">
 
@@ -17,11 +42,13 @@ function Navbar() {
 
             <form
                 className="navbar-search"
-                onSubmit={(event) => event.preventDefault()}
+                onSubmit={handleSearch}
             >
                 <input
                     type="text"
                     placeholder="Search products..."
+                    value={searchTerm}
+                    onChange={(event) => setSearchTerm(event.target.value)}
                 />
                 <button type="submit">Search</button>
             </form>
@@ -34,14 +61,32 @@ function Navbar() {
             </nav>
 
             <div className="navbar-actions">
-                <Link to="/login" className="login-link">
-                    Login
-                </Link>
+                {isAuthenticated ? (
+                    <>
+                        {firstName && (
+                            <span style={{ color: "#c7d2fe", fontSize: "13px", fontWeight: 600 }}>
+                                Hi, {firstName}
+                            </span>
+                        )}
+                        <button
+                            type="button"
+                            onClick={handleLogout}
+                            className="login-link"
+                            style={{ background: "none", border: "none", cursor: "pointer" }}
+                        >
+                            Logout
+                        </button>
+                    </>
+                ) : (
+                    <Link to="/login" className="login-link">
+                        Login
+                    </Link>
+                )}
 
                 <Link to="/cart" className="cart-link">
                     <span>🛒</span>
                     <span>Cart</span>
-                    <span className="cart-count">0</span>
+                    <span className="cart-count">{cartCount}</span>
                 </Link>
             </div>
 

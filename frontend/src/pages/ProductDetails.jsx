@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { useCart } from "../context/context.jsx";
 import "../styles/product-details.css";
 import { SINGLE_PRODUCT } from "../constants/api.js";
@@ -12,6 +12,7 @@ function ProductDetails() {
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [added, setAdded] = useState(false);
 
   useEffect(() => {
     const fetchProduct = async () => {
@@ -79,15 +80,46 @@ function ProductDetails() {
         </p>
 
         <p className="stock-status">
-          Stock information unavailable
+          {typeof product.stock === "number"
+            ? product.stock > 0
+              ? `In Stock (${product.stock} available)`
+              : "Out of Stock"
+            : "In Stock"}
         </p>
 
-        <button
-          type="button"
-          onClick={() => addToCart(product)}
-        >
-          Add to Cart
-        </button>
+        <div style={{ display: "flex", gap: "12px", flexWrap: "wrap" }}>
+          <button
+            type="button"
+            disabled={typeof product.stock === "number" && product.stock <= 0}
+            onClick={() => {
+              addToCart(product);
+              setAdded(true);
+            }}
+          >
+            {typeof product.stock === "number" && product.stock <= 0
+              ? "Out of Stock"
+              : added
+                ? "Added to Cart ✓"
+                : "Add to Cart"}
+          </button>
+
+          {added && (
+            <Link
+              to="/cart"
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                padding: "12px 20px",
+                borderRadius: "8px",
+                border: "1px solid #6254d9",
+                color: "#6254d9",
+                fontWeight: "bold",
+              }}
+            >
+              Go to Cart
+            </Link>
+          )}
+        </div>
       </div>
     </section>
   );

@@ -1,0 +1,7 @@
+$kind: http-request
+description: ""
+url: localhost:8000/api/cart/details
+method: GET
+headers:
+  Authorization: "{{bearer_token_0m64}}"
+order: 2000
