@@ -14,7 +14,7 @@ exports.createProduct = async (req, res) => {
       description,
       featured,
       ...(stock !== undefined ? { stock } : {}),
-      ...(user ? { user } : {}),
+      user: req.user?.id || user,
     });
     res.status(201).json({ message: 'Product created successfully', product });
   } catch (error) {

@@ -47,14 +47,8 @@ const userSchema = new mongoose.Schema(
 
 userSchema.pre("save", async function () {
     if (!this.isModified("password")) return;
-
-    console.log(this.password, 'before encryption')
-
-    this.password = await bcrypt.hash(this.password, 8)
-
-    console.log(this.password, 'after encryption')
-
-})
+    this.password = await bcrypt.hash(this.password, 8);
+});
 
 userSchema.methods.comparePassword = async function (enteredPassword) {
     return bcrypt.compare(enteredPassword, this.password)

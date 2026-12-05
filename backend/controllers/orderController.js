@@ -2,6 +2,8 @@ const mongoose = require("mongoose");
 const Order = require("../models/orderModel");
 const { Product } = require('../models/productModel');
 const Payment = require('../models/paymentModel');
+const { reserveStock, releaseStock } = require('../utils/stock');
+const { getRazorpayInstance, getRazorpayErrorMessage } = require('../utils/razorpay');
 
 const VALID_METHODS = ['COD', 'CARD', 'UPI', 'NET_BANKING', 'WALLET'];
 
@@ -99,9 +101,19 @@ exports.newOrder = async (req, res) => {
             }
         });
 
-        // COD creates a pending payment record immediately and reserves stock;
+        // COD creates a pending payment record immediately and atomically reserves stock;
         // online payments create the gateway order & payment record via /api/payment/create.
         if (paymentInfo.method === 'COD') {
+            try {
+                await reserveStock(orderItemsToProceed);
+            } catch (stockError) {
+                await Order.findByIdAndDelete(order._id).catch(() => {});
+                return res.status(stockError.statusCode || 400).json({
+                    success: false,
+                    message: stockError.message
+                });
+            }
+
             await Payment.create({
                 order: order._id,
                 user: req.user.id,
@@ -109,12 +121,6 @@ exports.newOrder = async (req, res) => {
                 method: 'COD',
                 status: 'PENDING',
             });
-
-            await Promise.all(
-                orderItemsToProceed.map((item) =>
-                    Product.findByIdAndUpdate(item.product, { $inc: { stock: -item.quantity } })
-                )
-            );
         }
 
         res.status(201).json({
@@ -219,6 +225,28 @@ exports.cancelOrder = async (req, res) => {
             order.paymentInfo.method === 'COD' || order.paymentInfo.status === 'PAID';
 
         if (order.paymentInfo.status === 'PAID') {
+            if (order.paymentInfo.method !== 'COD') {
+                const paidPayment = await Payment.findOne({
+                    order: order._id,
+                    status: 'SUCCESS'
+                });
+
+                if (paidPayment?.gatewayPaymentId && process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET) {
+                    try {
+                        const razorpay = getRazorpayInstance();
+                        await razorpay.payments.refund(paidPayment.gatewayPaymentId, {
+                            amount: Math.round(order.totalPrice * 100),
+                            notes: { orderId: order._id.toString(), reason: 'Order cancelled by user' }
+                        });
+                    } catch (refundError) {
+                        return res.status(502).json({
+                            success: false,
+                            message: getRazorpayErrorMessage(refundError, "Failed to initiate Razorpay refund")
+                        });
+                    }
+                }
+            }
+
             order.paymentInfo.status = 'REFUNDED';
             await Payment.updateMany(
                 { order: order._id, status: 'SUCCESS' },
@@ -235,11 +263,7 @@ exports.cancelOrder = async (req, res) => {
         await order.save();
 
         if (shouldRestoreStock) {
-            await Promise.all(
-                order.orderItems.map((item) =>
-                    Product.findByIdAndUpdate(item.product, { $inc: { stock: item.quantity } })
-                )
-            );
+            await releaseStock(order.orderItems);
         }
 
         res.status(200).json({

@@ -3,12 +3,15 @@ import { useState, useEffect } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import "../styles/products.css";
 import { GET_ALL_PRODUCTS } from "../constants/api";
+import { useCart } from "../context/context.jsx";
 
 function Products() {
   const [searchParams, setSearchParams] = useSearchParams();
+  const { addToCart } = useCart();
   const search = searchParams.get("search") || "";
   const category = searchParams.get("category") || "All";
   const [sort, setSort] = useState("default");
+  const [addedId, setAddedId] = useState("");
 
   function setSearch(value) {
     const next = new URLSearchParams(searchParams);
@@ -145,12 +148,28 @@ function Products() {
 
               <strong>₹{product.price}</strong>
 
-              <Link
-                to={`/products/${product.id}`}
-                className="view-details-button"
-              >
-                View Details
-              </Link>
+              <div className="listing-actions">
+                <Link
+                  to={`/products/${product.id}`}
+                  className="view-details-button"
+                >
+                  View Details
+                </Link>
+                <button
+                  type="button"
+                  disabled={typeof product.stock === "number" && product.stock <= 0}
+                  onClick={() => {
+                    addToCart(product);
+                    setAddedId(product.id);
+                  }}
+                >
+                  {typeof product.stock === "number" && product.stock <= 0
+                    ? "Out of Stock"
+                    : addedId === product.id
+                      ? "Added ✓"
+                      : "Add to Cart"}
+                </button>
+              </div>
             </div>
           ))
         ) : (

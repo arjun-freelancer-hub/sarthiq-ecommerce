@@ -64,9 +64,12 @@ function Navbar() {
                 {isAuthenticated ? (
                     <>
                         {firstName && (
-                            <span style={{ color: "#c7d2fe", fontSize: "13px", fontWeight: 600 }}>
+                            <Link
+                                to="/profile"
+                                style={{ color: "#c7d2fe", fontSize: "13px", fontWeight: 600 }}
+                            >
                                 Hi, {firstName}
-                            </span>
+                            </Link>
                         )}
                         <button
                             type="button"

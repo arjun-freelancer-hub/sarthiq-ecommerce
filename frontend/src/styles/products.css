@@ -93,6 +93,25 @@
     margin-bottom: 15px;
 }
 
+.listing-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.view-details-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    border: 1px solid #6254d9;
+    border-radius: 7px;
+    color: #6254d9;
+    font-weight: bold;
+    font-size: 14px;
+    text-align: center;
+}
+
 .listing-card button {
     width: 100%;
     padding: 12px;
@@ -101,6 +120,11 @@
     background: #6254d9;
     color: white;
     font-weight: bold;
+}
+
+.listing-card button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
 }
 
 .listing-card button:hover {

@@ -1,26 +1,10 @@
 
 const mongoose = require("mongoose");
-const Razorpay = require("razorpay");
 const crypto = require("crypto");
 const Order = require("../models/orderModel");
 const Payment = require("../models/paymentModel");
-const { Product } = require("../models/productModel");
-
-function getRazorpayInstance() {
-    const keyId = process.env.RAZORPAY_KEY_ID;
-    const keySecret = process.env.RAZORPAY_KEY_SECRET;
-    if (!keyId || !keySecret) {
-        throw new Error("Razorpay credentials are not configured");
-    }
-    return new Razorpay({
-        key_id: keyId,
-        key_secret: keySecret,
-    });
-}
-
-function getErrorMessage(error, fallback) {
-    return error?.error?.description || error?.message || fallback;
-}
+const { reserveStock } = require("../utils/stock");
+const { getRazorpayInstance, getRazorpayErrorMessage: getErrorMessage } = require("../utils/razorpay");
 
 function verifyHmacSignature(payload, signature, secret) {
     if (!signature || !secret) return false;
@@ -40,20 +24,16 @@ function verifyHmacSignature(payload, signature, secret) {
 async function markOrderPaid(order) {
     if (!order) return;
     const wasPaid = order.paymentInfo.status === "PAID";
+    if (!wasPaid) {
+        await reserveStock(order.orderItems);
+    }
+
     order.paymentInfo.status = "PAID";
     order.paidAt = order.paidAt || new Date();
     if (order.orderStatus === "Processing") {
         order.orderStatus = "Placed";
     }
     await order.save();
-
-    if (!wasPaid) {
-        await Promise.all(
-            order.orderItems.map((item) =>
-                Product.findByIdAndUpdate(item.product, { $inc: { stock: -item.quantity } })
-            )
-        );
-    }
 }
 
 exports.getRazorpayKey = async (req, res) => {
@@ -246,14 +226,14 @@ exports.verifyPayment = async (req, res) => {
             });
         }
 
+        await markOrderPaid(order);
+
         payment.status = "SUCCESS";
         payment.gatewayPaymentId = razorpay_payment_id;
         payment.gatewaySignature = razorpay_signature;
         payment.transactionId = razorpay_payment_id;
         payment.failureReason = undefined;
         await payment.save();
-
-        await markOrderPaid(order);
 
         res.status(200).json({
             success: true,
@@ -262,7 +242,7 @@ exports.verifyPayment = async (req, res) => {
             order,
         });
     } catch (error) {
-        res.status(500).json({
+        res.status(error.statusCode || 500).json({
             success: false,
             message: getErrorMessage(error, "Failed to verify payment"),
         });
