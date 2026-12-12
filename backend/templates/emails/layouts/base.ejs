@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>
+        <%= title %>
+    </title>
+</head>
+
+<body style="
+       margin: 0;
+       padding: 30px;
+       background-color: #171c32;
+">
+    <div style="max-width: 600px; margin: 0 auto; background-color: #fff; padding: 20px; border-radius: 8px;">
+        <div style="text-align: center; margin-bottom: 20px;">
+            <h1 style="color: #333;">Sarthiq E-commerce</h1>
+
+        </div>
+        <div>
+            <%- body %>
+        </div>
+        <div>
+            <p style="text-align: center; color: #888; font-size: 14px;">&copy; <%= new Date().getFullYear() %> Sarthiq E-commerce. All rights reserved.</p>
+        </div>
+    </div>
+</body>
+
+</html>

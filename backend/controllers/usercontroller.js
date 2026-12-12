@@ -2,6 +2,7 @@ const User = require('../models/userModel');
 const generateToken = require('../utils/generateToken');
 const crypto = require('crypto');
 const transporter = require('../utils/mailer');
+const sendEmail = require('../utils/emailService');
 
 function formatUser(user) {
   return {
@@ -170,16 +171,18 @@ exports.forgotPassword = async (req, res) => {
     console.log("Password reset URL:", resetUrl);
 
     // Send email with the reset link (you can use your preferred email service)  
-    await transporter.sendMail({
-      from: process.env.SMTP_USER,
-      to: user.email,
-      subject: "Password Reset Request",
-      html: `
-        <p style="font-size: 16px; color: #333;">You requested a password reset. Click the link below to reset your password:</p>
-        <a href="${resetUrl}" style="background-color: #007bff; color: #fff; padding: 10px 20px; text-decoration: none; border-radius: 5px;">Reset Password</a>
-        <p style="font-size: 14px; color: #666;">This link will expire in 15 minutes.</p>
-      `
-    })
+    // await transporter.sendMail({
+    //   from: process.env.SMTP_USER,
+    //   to: user.email,
+    //   subject: "Password Reset Request",
+    //   html: `
+    //     <p style="font-size: 16px; color: #333;">You requested a password reset. Click the link below to reset your password:</p>
+    //     <a href="${resetUrl}" style="background-color: #007bff; color: #fff; padding: 10px 20px; text-decoration: none; border-radius: 5px;">Reset Password</a>
+    //     <p style="font-size: 14px; color: #666;">This link will expire in 15 minutes.</p>
+    //   `
+    // })
+
+    sendEmail(user.email, "Password Reset Request", "forgot-password.ejs", { name: user.name, resetLink: resetUrl })
 
     res.status(200).json({ success: true, message: "Password reset link sent to your email" });
   } catch (error) {
@@ -190,7 +193,7 @@ exports.forgotPassword = async (req, res) => {
 
 exports.resetPassword = async (req, res) => {
   try {
-    const {newPassword } = req.body || {};
+    const { newPassword } = req.body || {};
     const token = req.params.token;
 
     if (!token || !newPassword) {
