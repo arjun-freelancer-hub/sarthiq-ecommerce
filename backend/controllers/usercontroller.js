@@ -1,5 +1,7 @@
 const User = require('../models/userModel');
 const generateToken = require('../utils/generateToken');
+const crypto = require('crypto');
+const transporter = require('../utils/mailer');
 
 function formatUser(user) {
   return {
@@ -143,3 +145,77 @@ exports.updateProfile = async (req, res) => {
   }
 };
 
+exports.forgotPassword = async (req, res) => {
+  try {
+    const { email } = req.body || {};
+    if (!email) {
+      return res.status(400).json({ success: false, message: "Email is required" });
+    }
+
+    const user = await User.findOne({ email: String(email).trim().toLowerCase() });
+    if (!user) {
+      return res.status(404).json({ success: false, message: "User not found" });
+    }
+
+    const resetToken = crypto.randomBytes(32).toString("hex");
+    console.log("Generated reset token:", resetToken);
+    user.resetPasswordToken = crypto.createHash("sha256").update(resetToken).digest("hex");
+    console.log("Reset token stored in database:", user.resetPasswordToken);
+    user.resetPasswordExpire = Date.now() + 15 * 60 * 1000; // Token valid for 15 minutes
+
+    await user.save();
+
+    const frontendUrl = process.env.FRONTEND_URL || "http://localhost:3000";
+    const resetUrl = `${frontendUrl}/reset-password/${resetToken}`;
+    console.log("Password reset URL:", resetUrl);
+
+    // Send email with the reset link (you can use your preferred email service)  
+    await transporter.sendMail({
+      from: process.env.SMTP_USER,
+      to: user.email,
+      subject: "Password Reset Request",
+      html: `
+        <p style="font-size: 16px; color: #333;">You requested a password reset. Click the link below to reset your password:</p>
+        <a href="${resetUrl}" style="background-color: #007bff; color: #fff; padding: 10px 20px; text-decoration: none; border-radius: 5px;">Reset Password</a>
+        <p style="font-size: 14px; color: #666;">This link will expire in 15 minutes.</p>
+      `
+    })
+
+    res.status(200).json({ success: true, message: "Password reset link sent to your email" });
+  } catch (error) {
+    console.error("Error resetting password:", error);
+    res.status(500).json({ success: false, message: "Internal server error" });
+  }
+}
+
+exports.resetPassword = async (req, res) => {
+  try {
+    const {newPassword } = req.body || {};
+    const token = req.params.token;
+
+    if (!token || !newPassword) {
+      return res.status(400).json({ success: false, message: "Token and new password are required" });
+    }
+
+    const hashedToken = crypto.createHash("sha256").update(token).digest("hex");
+    const user = await User.findOne({
+      resetPasswordToken: hashedToken,
+      resetPasswordExpire: { $gt: Date.now() },
+    });
+
+    if (!user) {
+      return res.status(400).json({ success: false, message: "Invalid or expired reset token" });
+    }
+
+    user.password = newPassword;
+    user.resetPasswordToken = undefined;
+    user.resetPasswordExpire = undefined;
+
+    await user.save();
+
+    res.status(200).json({ success: true, message: "Password reset successfully" });
+  } catch (error) {
+    console.error("Error resetting password:", error);
+    res.status(500).json({ success: false, message: "Internal server error" });
+  }
+}

@@ -12,6 +12,8 @@ export const DELETE_PRODUCT = (id) => `${BASE_URL}/api/products/${id}`
 export const LOGIN_USER = `${BASE_URL}/api/users/login`
 export const REGISTER_USER = `${BASE_URL}/api/users/register`
 export const USER_PROFILE = `${BASE_URL}/api/users/me`
+export const FORGOT_PASSWORD = `${BASE_URL}/api/users/forgot-password`
+export const RESET_PASSWORD = (token) => `${BASE_URL}/api/users/reset-password/${token}`
 
 //cart api endpoints
 export const ADD_TO_CART = `${BASE_URL}/api/cart/add`

@@ -112,6 +112,9 @@ function Login() {
                             required
                         />
                     </div>
+                    <a href="/forgot-password" className="forgot-password-link">
+                        Forgot Password?
+                    </a>
 
                     <button
                         type="submit"
